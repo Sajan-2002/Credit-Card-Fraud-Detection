@@ -1,0 +1,563 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - Credit Card Fraud Detection{% endblock %}
+{% block page_title %}Analytics & Visualizations{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Time Period Selector -->
+    <div class="col-12 mb-4">
+        <div class="card shadow">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h6 class="mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i>
+                            Analysis Period
+                        </h6>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="btn-group" role="group">
+                            <button type="button" class="btn btn-outline-primary active" onclick="changePeriod(7)">7 Days</button>
+                            <button type="button" class="btn btn-outline-primary" onclick="changePeriod(30)">30 Days</button>
+                            <button type="button" class="btn btn-outline-primary" onclick="changePeriod(90)">90 Days</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Fraud Trends Chart -->
+    <div class="col-xl-8 col-lg-7 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-chart-line me-2"></i>
+                    Fraud Detection Trends
+                </h6>
+            </div>
+            <div class="card-body">
+                <div id="fraud-trends-chart" style="height: 400px;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Summary Statistics -->
+    <div class="col-xl-4 col-lg-5 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-chart-pie me-2"></i>
+                    Summary Statistics
+                </h6>
+            </div>
+            <div class="card-body">
+                <div id="summary-stats">
+                    <div class="text-center">
+                        <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+                        <p class="text-muted mt-2">Loading statistics...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Probability Distribution -->
+    <div class="col-xl-6 col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    Fraud Probability Distribution
+                </h6>
+            </div>
+            <div class="card-body">
+                <div id="probability-distribution-chart" style="height: 350px;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Processing Time Analysis -->
+    <div class="col-xl-6 col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-clock me-2"></i>
+                    Processing Time Analysis
+                </h6>
+            </div>
+            <div class="card-body">
+                <div id="processing-time-chart" style="height: 350px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Hourly Fraud Pattern -->
+    <div class="col-12 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-clock me-2"></i>
+                    Hourly Fraud Detection Pattern
+                </h6>
+            </div>
+            <div class="card-body">
+                <div id="hourly-pattern-chart" style="height: 300px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Predictions Table -->
+    <div class="col-12 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-table me-2"></i>
+                    Recent Predictions
+                </h6>
+                <button class="btn btn-sm btn-outline-primary" onclick="exportPredictions()">
+                    <i class="fas fa-download me-1"></i>Export CSV
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover" id="predictions-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Transaction ID</th>
+                                <th>Amount</th>
+                                <th>Fraud Probability</th>
+                                <th>Prediction</th>
+                                <th>Confidence</th>
+                                <th>Processing Time</th>
+                                <th>Model Version</th>
+                            </tr>
+                        </thead>
+                        <tbody id="predictions-tbody">
+                            <tr>
+                                <td colspan="8" class="text-center">
+                                    <i class="fas fa-spinner fa-spin"></i> Loading predictions...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                <nav aria-label="Predictions pagination">
+                    <ul class="pagination justify-content-center" id="pagination">
+                        <!-- Pagination will be generated by JavaScript -->
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentPeriod = 7;
+let currentPage = 1;
+let predictionsData = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadAnalytics();
+});
+
+function changePeriod(days) {
+    currentPeriod = days;
+    
+    // Update active button
+    document.querySelectorAll('.btn-group .btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    loadAnalytics();
+}
+
+function loadAnalytics() {
+    loadSummaryStats();
+    loadFraudTrends();
+    loadProbabilityDistribution();
+    loadProcessingTimeAnalysis();
+    loadHourlyPattern();
+    loadRecentPredictions();
+}
+
+function loadSummaryStats() {
+    fetch(`/api/statistics?days=${currentPeriod}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const stats = data.statistics;
+                const html = `
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="border-end">
+                                <h4 class="text-primary">${formatNumber(stats.total_predictions)}</h4>
+                                <small class="text-muted">Total Predictions</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-danger">${formatNumber(stats.fraud_predictions)}</h4>
+                            <small class="text-muted">Fraud Detected</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border-end">
+                                <h4 class="text-warning">${formatPercentage(stats.fraud_rate)}</h4>
+                                <small class="text-muted">Fraud Rate</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h4 class="text-info">${stats.avg_processing_time_ms.toFixed(1)}ms</h4>
+                            <small class="text-muted">Avg Processing</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="small text-muted">
+                        <div class="mb-1"><strong>Period:</strong> ${currentPeriod} days</div>
+                        <div class="mb-1"><strong>Avg Confidence:</strong> ${(stats.avg_confidence * 100).toFixed(1)}%</div>
+                        <div class="mb-1"><strong>P95 Processing:</strong> ${stats.processing_time_stats.p95.toFixed(1)}ms</div>
+                    </div>
+                `;
+                document.getElementById('summary-stats').innerHTML = html;
+            } else {
+                document.getElementById('summary-stats').innerHTML = 
+                    '<div class="text-center text-muted">No statistics available</div>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading summary stats:', error);
+        });
+}
+
+function loadFraudTrends() {
+    fetch(`/api/visualizations/fraud_trends?days=${currentPeriod}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.chart_data.dates.length > 0) {
+                const trace1 = {
+                    x: data.chart_data.dates,
+                    y: data.chart_data.fraud_rates,
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    name: 'Fraud Rate',
+                    line: {color: '#dc3545', width: 3},
+                    marker: {color: '#dc3545', size: 6},
+                    yaxis: 'y'
+                };
+                
+                const trace2 = {
+                    x: data.chart_data.dates,
+                    y: data.chart_data.total_predictions,
+                    type: 'bar',
+                    name: 'Total Predictions',
+                    marker: {color: '#6c757d', opacity: 0.6},
+                    yaxis: 'y2'
+                };
+                
+                const layout = {
+                    title: '',
+                    xaxis: {title: 'Date'},
+                    yaxis: {
+                        title: 'Fraud Rate',
+                        tickformat: '.2%',
+                        side: 'left'
+                    },
+                    yaxis2: {
+                        title: 'Total Predictions',
+                        overlaying: 'y',
+                        side: 'right'
+                    },
+                    margin: {l: 50, r: 50, t: 20, b: 50},
+                    legend: {x: 0, y: 1}
+                };
+                
+                Plotly.newPlot('fraud-trends-chart', [trace1, trace2], layout, {responsive: true});
+            } else {
+                document.getElementById('fraud-trends-chart').innerHTML = 
+                    '<div class="text-center text-muted h-100 d-flex align-items-center justify-content-center"><div><i class="fas fa-chart-line fa-3x mb-3"></i><p>No trend data available</p></div></div>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading fraud trends:', error);
+        });
+}
+
+function loadProbabilityDistribution() {
+    fetch(`/api/visualizations/probability_distribution?days=${currentPeriod}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && (data.chart_data.fraud_probabilities.length > 0 || data.chart_data.legitimate_probabilities.length > 0)) {
+                const trace1 = {
+                    x: data.chart_data.fraud_probabilities,
+                    type: 'histogram',
+                    name: 'Fraud Transactions',
+                    marker: {color: '#dc3545', opacity: 0.7},
+                    nbinsx: 20
+                };
+                
+                const trace2 = {
+                    x: data.chart_data.legitimate_probabilities,
+                    type: 'histogram',
+                    name: 'Legitimate Transactions',
+                    marker: {color: '#28a745', opacity: 0.7},
+                    nbinsx: 20
+                };
+                
+                const layout = {
+                    title: '',
+                    xaxis: {title: 'Fraud Probability'},
+                    yaxis: {title: 'Count'},
+                    barmode: 'overlay',
+                    margin: {l: 50, r: 50, t: 20, b: 50},
+                    legend: {x: 0.7, y: 1}
+                };
+                
+                Plotly.newPlot('probability-distribution-chart', [trace1, trace2], layout, {responsive: true});
+            } else {
+                document.getElementById('probability-distribution-chart').innerHTML = 
+                    '<div class="text-center text-muted h-100 d-flex align-items-center justify-content-center"><div><i class="fas fa-chart-bar fa-3x mb-3"></i><p>No distribution data available</p></div></div>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading probability distribution:', error);
+        });
+}
+
+function loadProcessingTimeAnalysis() {
+    fetch(`/api/prediction_history?limit=1000&days=${currentPeriod}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.history.length > 0) {
+                const processingTimes = data.history.map(p => p.processing_time_ms);
+                
+                const trace = {
+                    y: processingTimes,
+                    type: 'box',
+                    name: 'Processing Time',
+                    marker: {color: '#007bff'}
+                };
+                
+                const layout = {
+                    title: '',
+                    yaxis: {title: 'Processing Time (ms)'},
+                    margin: {l: 50, r: 50, t: 20, b: 50},
+                    showlegend: false
+                };
+                
+                Plotly.newPlot('processing-time-chart', [trace], layout, {responsive: true});
+            } else {
+                document.getElementById('processing-time-chart').innerHTML = 
+                    '<div class="text-center text-muted h-100 d-flex align-items-center justify-content-center"><div><i class="fas fa-clock fa-3x mb-3"></i><p>No processing time data available</p></div></div>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading processing time analysis:', error);
+        });
+}
+
+function loadHourlyPattern() {
+    fetch(`/api/prediction_history?limit=10000&days=${currentPeriod}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.history.length > 0) {
+                // Group by hour
+                const hourlyData = {};
+                for (let i = 0; i < 24; i++) {
+                    hourlyData[i] = {total: 0, fraud: 0};
+                }
+                
+                data.history.forEach(prediction => {
+                    const hour = new Date(prediction.timestamp).getHours();
+                    hourlyData[hour].total++;
+                    if (prediction.is_fraud) {
+                        hourlyData[hour].fraud++;
+                    }
+                });
+                
+                const hours = Object.keys(hourlyData).map(h => parseInt(h));
+                const fraudRates = hours.map(h => 
+                    hourlyData[h].total > 0 ? hourlyData[h].fraud / hourlyData[h].total : 0
+                );
+                const totalCounts = hours.map(h => hourlyData[h].total);
+                
+                const trace1 = {
+                    x: hours,
+                    y: fraudRates,
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    name: 'Fraud Rate',
+                    line: {color: '#dc3545', width: 3},
+                    marker: {color: '#dc3545', size: 8},
+                    yaxis: 'y'
+                };
+                
+                const trace2 = {
+                    x: hours,
+                    y: totalCounts,
+                    type: 'bar',
+                    name: 'Total Predictions',
+                    marker: {color: '#6c757d', opacity: 0.4},
+                    yaxis: 'y2'
+                };
+                
+                const layout = {
+                    title: '',
+                    xaxis: {
+                        title: 'Hour of Day',
+                        tickmode: 'linear',
+                        tick0: 0,
+                        dtick: 2
+                    },
+                    yaxis: {
+                        title: 'Fraud Rate',
+                        tickformat: '.1%',
+                        side: 'left'
+                    },
+                    yaxis2: {
+                        title: 'Total Predictions',
+                        overlaying: 'y',
+                        side: 'right'
+                    },
+                    margin: {l: 50, r: 50, t: 20, b: 50},
+                    legend: {x: 0, y: 1}
+                };
+                
+                Plotly.newPlot('hourly-pattern-chart', [trace1, trace2], layout, {responsive: true});
+            } else {
+                document.getElementById('hourly-pattern-chart').innerHTML = 
+                    '<div class="text-center text-muted h-100 d-flex align-items-center justify-content-center"><div><i class="fas fa-clock fa-3x mb-3"></i><p>No hourly pattern data available</p></div></div>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading hourly pattern:', error);
+        });
+}
+
+function loadRecentPredictions() {
+    fetch(`/api/prediction_history?limit=50&days=${currentPeriod}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.history.length > 0) {
+                predictionsData = data.history;
+                displayPredictions(1);
+            } else {
+                document.getElementById('predictions-tbody').innerHTML = 
+                    '<tr><td colspan="8" class="text-center text-muted">No recent predictions available</td></tr>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading recent predictions:', error);
+        });
+}
+
+function displayPredictions(page) {
+    const itemsPerPage = 10;
+    const startIndex = (page - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const pageData = predictionsData.slice(startIndex, endIndex);
+    
+    let html = '';
+    pageData.forEach(prediction => {
+        const timestamp = new Date(prediction.timestamp).toLocaleString();
+        const fraudBadge = prediction.is_fraud ? 
+            '<span class="badge bg-danger">FRAUD</span>' : 
+            '<span class="badge bg-success">SAFE</span>';
+        
+        html += `
+            <tr>
+                <td>${timestamp}</td>
+                <td>${prediction.transaction_id}</td>
+                <td>$${prediction.amount || 'N/A'}</td>
+                <td>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar ${prediction.is_fraud ? 'bg-danger' : 'bg-success'}" 
+                             style="width: ${prediction.fraud_probability * 100}%">
+                            ${(prediction.fraud_probability * 100).toFixed(1)}%
+                        </div>
+                    </div>
+                </td>
+                <td>${fraudBadge}</td>
+                <td>${(prediction.confidence_score * 100).toFixed(1)}%</td>
+                <td>${prediction.processing_time_ms.toFixed(1)} ms</td>
+                <td>${prediction.model_version || 'N/A'}</td>
+            </tr>
+        `;
+    });
+    
+    document.getElementById('predictions-tbody').innerHTML = html;
+    
+    // Update pagination
+    updatePagination(page, Math.ceil(predictionsData.length / itemsPerPage));
+}
+
+function updatePagination(currentPage, totalPages) {
+    let html = '';
+    
+    // Previous button
+    html += `
+        <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+            <a class="page-link" href="#" onclick="displayPredictions(${currentPage - 1})">Previous</a>
+        </li>
+    `;
+    
+    // Page numbers
+    for (let i = 1; i <= totalPages; i++) {
+        if (i === currentPage) {
+            html += `<li class="page-item active"><a class="page-link" href="#">${i}</a></li>`;
+        } else {
+            html += `<li class="page-item"><a class="page-link" href="#" onclick="displayPredictions(${i})">${i}</a></li>`;
+        }
+    }
+    
+    // Next button
+    html += `
+        <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+            <a class="page-link" href="#" onclick="displayPredictions(${currentPage + 1})">Next</a>
+        </li>
+    `;
+    
+    document.getElementById('pagination').innerHTML = html;
+}
+
+function exportPredictions() {
+    if (predictionsData.length === 0) {
+        showAlert('No predictions to export', 'warning');
+        return;
+    }
+    
+    // Convert to CSV
+    const headers = ['timestamp', 'transaction_id', 'fraud_probability', 'is_fraud', 'confidence_score', 'processing_time_ms', 'model_version'];
+    const csvContent = [
+        headers.join(','),
+        ...predictionsData.map(row => headers.map(header => row[header] || '').join(','))
+    ].join('\n');
+    
+    // Create download
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `fraud_predictions_${currentPeriod}days_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+    
+    showAlert('Predictions exported successfully', 'success');
+}
+</script>
+{% endblock %}

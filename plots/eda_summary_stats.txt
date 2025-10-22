@@ -1,0 +1,26 @@
+=== EXPLORATORY DATA ANALYSIS SUMMARY ===
+
+Dataset Shape: (284807, 31)
+Total Transactions: 284,807
+Fraud Transactions: 492
+Fraud Rate: 0.1727%
+Missing Values: 0
+
+GENERATED VISUALIZATIONS:
+- Class Distribution: /Users/keethasajansribalan/Credit Card Fraud Detection/plots/class_distribution.png
+- Amount Distribution: /Users/keethasajansribalan/Credit Card Fraud Detection/plots/amount_distribution.png
+- Time Patterns: /Users/keethasajansribalan/Credit Card Fraud Detection/plots/time_patterns.png
+- Correlation Matrix: /Users/keethasajansribalan/Credit Card Fraud Detection/plots/correlation_matrix.png
+
+SUMMARY STATISTICS:
+Dataset Shape: 284807 rows × 31 columns
+Memory Usage (MB): 67.36
+Numeric Columns: 31
+Categorical Columns: 0
+Missing Values: 0
+Duplicate Rows: 1081
+Fraud Rate (%): 0.1727
+Class Balance Ratio: 1:577.9
+Amount Range: $0.00 - $25691.16
+Average Amount: $88.35
+Time Range (hours): 0.0 - 48.0

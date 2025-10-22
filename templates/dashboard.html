@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Credit Card Fraud Detection{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Statistics Cards -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Total Predictions (7 days)
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold" id="total-predictions">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calculator fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card fraud-alert h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Fraud Detected
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold" id="fraud-count">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-exclamation-triangle fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card safe-card h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Fraud Rate
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold" id="fraud-rate">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-percentage fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card h-100">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-uppercase mb-1">
+                            Avg Processing Time
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold" id="avg-processing-time">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-clock fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row">
+    <!-- Fraud Trends Chart -->
+    <div class="col-xl-8 col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-chart-line me-2"></i>
+                    Fraud Detection Trends (Last 30 Days)
+                </h6>
+            </div>
+            <div class="card-body">
+                <div id="fraud-trends-chart" style="height: 300px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Information -->
+    <div class="col-xl-4 col-lg-5">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-robot me-2"></i>
+                    Model Information
+                </h6>
+            </div>
+            <div class="card-body">
+                <div id="model-info-content">
+                    <div class="text-center">
+                        <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+                        <p class="text-muted mt-2">Loading model information...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Predictions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-history me-2"></i>
+                    Recent Predictions
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="predictions-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Transaction ID</th>
+                                <th>Fraud Probability</th>
+                                <th>Prediction</th>
+                                <th>Confidence</th>
+                                <th>Processing Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="predictions-tbody">
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    <i class="fas fa-spinner fa-spin"></i> Loading predictions...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Prediction Form -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-search me-2"></i>
+                    Quick Fraud Check
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <form id="quick-prediction-form">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="amount" class="form-label">Transaction Amount ($)</label>
+                                    <input type="number" class="form-control" id="amount" step="0.01" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="time" class="form-label">Time (seconds)</label>
+                                    <input type="number" class="form-control" id="time" value="0" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="v1" class="form-label">V1</label>
+                                    <input type="number" class="form-control" id="v1" step="any" value="0">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="v2" class="form-label">V2</label>
+                                    <input type="number" class="form-control" id="v2" step="any" value="0">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="v3" class="form-label">V3</label>
+                                    <input type="number" class="form-control" id="v3" step="any" value="0">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-predict">
+                                <i class="fas fa-search me-2"></i>
+                                Check for Fraud
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-md-4">
+                        <div id="quick-prediction-result" class="d-none">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <div id="prediction-icon"></div>
+                                    <h5 id="prediction-text"></h5>
+                                    <p id="prediction-details"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadDashboardData();
+    loadFraudTrends();
+    loadModelInfo();
+    loadRecentPredictions();
+    
+    // Set up quick prediction form
+    document.getElementById('quick-prediction-form').addEventListener('submit', handleQuickPrediction);
+});
+
+function loadDashboardData() {
+    fetch('/api/statistics?days=7')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const stats = data.statistics;
+                document.getElementById('total-predictions').textContent = formatNumber(stats.total_predictions);
+                document.getElementById('fraud-count').textContent = formatNumber(stats.fraud_predictions);
+                document.getElementById('fraud-rate').textContent = formatPercentage(stats.fraud_rate);
+                document.getElementById('avg-processing-time').textContent = stats.avg_processing_time_ms.toFixed(1) + ' ms';
+            } else {
+                document.getElementById('total-predictions').textContent = 'N/A';
+                document.getElementById('fraud-count').textContent = 'N/A';
+                document.getElementById('fraud-rate').textContent = 'N/A';
+                document.getElementById('avg-processing-time').textContent = 'N/A';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading dashboard data:', error);
+        });
+}
+
+function loadFraudTrends() {
+    fetch('/api/visualizations/fraud_trends?days=30')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.chart_data.dates.length > 0) {
+                const trace = {
+                    x: data.chart_data.dates,
+                    y: data.chart_data.fraud_rates,
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    name: 'Fraud Rate',
+                    line: {color: '#667eea', width: 3},
+                    marker: {color: '#667eea', size: 6}
+                };
+                
+                const layout = {
+                    title: '',
+                    xaxis: {title: 'Date'},
+                    yaxis: {title: 'Fraud Rate', tickformat: '.2%'},
+                    margin: {l: 50, r: 50, t: 20, b: 50},
+                    showlegend: false
+                };
+                
+                Plotly.newPlot('fraud-trends-chart', [trace], layout, {responsive: true});
+            } else {
+                document.getElementById('fraud-trends-chart').innerHTML = 
+                    '<div class="text-center text-muted"><i class="fas fa-chart-line fa-3x mb-3"></i><p>No trend data available</p></div>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading fraud trends:', error);
+        });
+}
+
+function loadModelInfo() {
+    fetch('/api/model_info')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const info = data.model_info;
+                let html = '';
+                
+                if (info.is_ready) {
+                    html = `
+                        <div class="mb-3">
+                            <span class="badge bg-success mb-2">Model Ready</span>
+                        </div>
+                        <div class="small">
+                            <div class="mb-2"><strong>Has Model:</strong> ${info.has_model ? 'Yes' : 'No'}</div>
+                            <div class="mb-2"><strong>Has Preprocessor:</strong> ${info.has_preprocessor ? 'Yes' : 'No'}</div>
+                            <div class="mb-2"><strong>Default Threshold:</strong> ${info.default_threshold}</div>
+                            <div class="mb-2"><strong>Max Processing Time:</strong> ${info.max_prediction_time_ms} ms</div>
+                        </div>
+                    `;
+                } else {
+                    html = `
+                        <div class="mb-3">
+                            <span class="badge bg-warning mb-2">Model Not Ready</span>
+                        </div>
+                        <p class="text-muted">No trained model available. Please train a model first.</p>
+                        <a href="/train" class="btn btn-primary btn-sm">Train Model</a>
+                    `;
+                }
+                
+                document.getElementById('model-info-content').innerHTML = html;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading model info:', error);
+        });
+}
+
+function loadRecentPredictions() {
+    fetch('/api/prediction_history?limit=10&days=7')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.history.length > 0) {
+                let html = '';
+                data.history.forEach(prediction => {
+                    const timestamp = new Date(prediction.timestamp).toLocaleString();
+                    const fraudBadge = prediction.is_fraud ? 
+                        '<span class="badge bg-danger">FRAUD</span>' : 
+                        '<span class="badge bg-success">SAFE</span>';
+                    
+                    html += `
+                        <tr>
+                            <td>${timestamp}</td>
+                            <td>${prediction.transaction_id}</td>
+                            <td>${(prediction.fraud_probability * 100).toFixed(2)}%</td>
+                            <td>${fraudBadge}</td>
+                            <td>${(prediction.confidence_score * 100).toFixed(1)}%</td>
+                            <td>${prediction.processing_time_ms.toFixed(1)} ms</td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('predictions-tbody').innerHTML = html;
+            } else {
+                document.getElementById('predictions-tbody').innerHTML = 
+                    '<tr><td colspan="6" class="text-center text-muted">No recent predictions available</td></tr>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading recent predictions:', error);
+        });
+}
+
+function handleQuickPrediction(event) {
+    event.preventDefault();
+    
+    const formData = new FormData(event.target);
+    const transactionData = {
+        Time: parseFloat(document.getElementById('time').value),
+        Amount: parseFloat(document.getElementById('amount').value),
+        V1: parseFloat(document.getElementById('v1').value),
+        V2: parseFloat(document.getElementById('v2').value),
+        V3: parseFloat(document.getElementById('v3').value)
+    };
+    
+    // Add remaining V features with default values
+    for (let i = 4; i <= 28; i++) {
+        transactionData[`V${i}`] = 0;
+    }
+    
+    fetch('/api/predict', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(transactionData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const prediction = data.prediction;
+            const resultDiv = document.getElementById('quick-prediction-result');
+            const iconDiv = document.getElementById('prediction-icon');
+            const textDiv = document.getElementById('prediction-text');
+            const detailsDiv = document.getElementById('prediction-details');
+            
+            if (prediction.is_fraud) {
+                iconDiv.innerHTML = '<i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>';
+                textDiv.innerHTML = '<span class="text-danger">FRAUD DETECTED</span>';
+                textDiv.className = 'text-danger';
+            } else {
+                iconDiv.innerHTML = '<i class="fas fa-check-circle fa-3x text-success mb-3"></i>';
+                textDiv.innerHTML = '<span class="text-success">TRANSACTION SAFE</span>';
+                textDiv.className = 'text-success';
+            }
+            
+            detailsDiv.innerHTML = `
+                <strong>Fraud Probability:</strong> ${(prediction.fraud_probability * 100).toFixed(2)}%<br>
+                <strong>Confidence:</strong> ${(prediction.confidence_score * 100).toFixed(1)}%<br>
+                <strong>Processing Time:</strong> ${prediction.processing_time_ms.toFixed(1)} ms
+            `;
+            
+            resultDiv.classList.remove('d-none');
+            
+            // Refresh recent predictions
+            loadRecentPredictions();
+        } else {
+            showAlert('Prediction failed: ' + data.error, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error making prediction:', error);
+        showAlert('Error making prediction', 'danger');
+    });
+}
+</script>
+{% endblock %}

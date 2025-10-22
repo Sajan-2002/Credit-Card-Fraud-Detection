@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+
+{% block title %}Train Model - Credit Card Fraud Detection{% endblock %}
+{% block page_title %}Model Training{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-cogs me-2"></i>
+                    Training Instructions
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Note:</strong> Model training is performed via command line interface for better resource management and monitoring.
+                </div>
+                
+                <h6>Training Commands</h6>
+                <p>Use these commands in your terminal to train the fraud detection model:</p>
+                
+                <div class="mb-4">
+                    <h6 class="text-primary">Basic Training</h6>
+                    <div class="bg-dark text-light p-3 rounded">
+                        <code>python main.py --mode train</code>
+                    </div>
+                    <small class="text-muted">Trains the model with default settings using the Kaggle dataset.</small>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="text-primary">Full Training with Visualizations</h6>
+                    <div class="bg-dark text-light p-3 rounded">
+                        <code>python main.py --mode train --create-plots --feature-analysis</code>
+                    </div>
+                    <small class="text-muted">Includes exploratory data analysis plots and feature importance analysis.</small>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="text-primary">Advanced Training</h6>
+                    <div class="bg-dark text-light p-3 rounded">
+                        <code>python main.py --mode train --hyperparameter-tuning --feature-engineering --create-plots --feature-analysis</code>
+                    </div>
+                    <small class="text-muted">Complete training with hyperparameter optimization and feature engineering.</small>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="text-primary">Custom Dataset</h6>
+                    <div class="bg-dark text-light p-3 rounded">
+                        <code>python main.py --mode train --data-path /path/to/your/dataset.csv</code>
+                    </div>
+                    <small class="text-muted">Train with your own dataset instead of downloading from Kaggle.</small>
+                </div>
+                
+                <hr>
+                
+                <h6>Training Process</h6>
+                <ol>
+                    <li><strong>Data Loading:</strong> Downloads the Kaggle Credit Card Fraud dataset</li>
+                    <li><strong>Data Validation:</strong> Checks data quality and schema</li>
+                    <li><strong>Preprocessing:</strong> Scales features and splits data</li>
+                    <li><strong>Model Training:</strong> Trains multiple algorithms (Logistic Regression, Random Forest, XGBoost)</li>
+                    <li><strong>Model Selection:</strong> Selects the best performing model</li>
+                    <li><strong>Evaluation:</strong> Comprehensive performance evaluation</li>
+                    <li><strong>Model Saving:</strong> Saves the trained model for predictions</li>
+                </ol>
+                
+                <div class="alert alert-success mt-4">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    <strong>Tip:</strong> Use <code>--verbose</code> flag for detailed logging during training.
+                </div>
+            </div>
+        </div>
+        
+        <!-- Training Log Viewer -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-file-alt me-2"></i>
+                    Training Log Viewer
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <button class="btn btn-outline-primary btn-sm" onclick="loadTrainingLog()">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh Log
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="clearLogViewer()">
+                        <i class="fas fa-eraser me-1"></i>Clear
+                    </button>
+                </div>
+                <div id="training-log" class="bg-dark text-light p-3 rounded" style="height: 300px; overflow-y: auto; font-family: monospace; font-size: 0.85em;">
+                    <div class="text-muted">Training log will appear here when available...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Current Model Status -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-robot me-2"></i>
+                    Current Model Status
+                </h6>
+            </div>
+            <div class="card-body">
+                <div id="model-status">
+                    <div class="text-center">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p class="text-muted mt-2">Loading model status...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Training Requirements -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-list-check me-2"></i>
+                    Training Requirements
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="small">
+                    <div class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Python 3.8+
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Required packages installed
+                    </div>
+                    <div class="mb-2" id="kaggle-status">
+                        <i class="fas fa-question-circle text-warning me-2"></i>
+                        Kaggle API credentials
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Minimum 4GB RAM
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        ~500MB disk space
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h6 class="small text-muted">Estimated Training Time</h6>
+                <div class="small">
+                    <div>Basic: ~5-10 minutes</div>
+                    <div>With hyperparameter tuning: ~15-30 minutes</div>
+                    <div>Full pipeline: ~20-45 minutes</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Available Models -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-archive me-2"></i>
+                    Available Models
+                </h6>
+            </div>
+            <div class="card-body">
+                <div id="available-models">
+                    <div class="text-center">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p class="text-muted mt-2">Loading models...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-bolt me-2"></i>
+                    Quick Actions
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary btn-sm" onclick="checkSystemStatus()">
+                        <i class="fas fa-heartbeat me-1"></i>Check System Status
+                    </button>
+                    <button class="btn btn-outline-info btn-sm" onclick="viewDatasetInfo()">
+                        <i class="fas fa-database me-1"></i>Dataset Information
+                    </button>
+                    <button class="btn btn-outline-success btn-sm" onclick="testPrediction()">
+                        <i class="fas fa-vial me-1"></i>Test Prediction
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dataset Information Modal -->
+<div class="modal fade" id="datasetModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-database me-2"></i>
+                    Kaggle Credit Card Fraud Dataset
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Dataset Overview</h6>
+                        <ul class="small">
+                            <li><strong>Source:</strong> Kaggle (mlg-ulb/creditcardfraud)</li>
+                            <li><strong>Size:</strong> ~150MB</li>
+                            <li><strong>Records:</strong> 284,807 transactions</li>
+                            <li><strong>Features:</strong> 31 columns</li>
+                            <li><strong>Fraud Rate:</strong> ~0.17%</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Features</h6>
+                        <ul class="small">
+                            <li><strong>Time:</strong> Seconds elapsed</li>
+                            <li><strong>V1-V28:</strong> PCA transformed features</li>
+                            <li><strong>Amount:</strong> Transaction amount</li>
+                            <li><strong>Class:</strong> 0=Legitimate, 1=Fraud</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h6>Data Characteristics</h6>
+                <div class="small">
+                    <p>This dataset contains transactions made by credit cards in September 2013 by European cardholders. 
+                    It presents transactions that occurred in two days, where we have 492 frauds out of 284,807 transactions.</p>
+                    
+                    <p>The dataset is highly unbalanced, the positive class (frauds) account for 0.172% of all transactions.</p>
+                    
+                    <p>Features V1, V2, … V28 are the principal components obtained with PCA, the only features which have not been 
+                    transformed with PCA are 'Time' and 'Amount'.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <a href="https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud" target="_blank" class="btn btn-primary">
+                    <i class="fas fa-external-link-alt me-1"></i>View on Kaggle
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadModelStatus();
+    loadAvailableModels();
+    checkKaggleCredentials();
+});
+
+function loadModelStatus() {
+    fetch('/api/model_info')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const info = data.model_info;
+                let html = '';
+                
+                if (info.is_ready) {
+                    html = `
+                        <div class="text-center mb-3">
+                            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                            <h6 class="text-success">Model Ready</h6>
+                        </div>
+                        <div class="small">
+                            <div class="mb-1"><strong>Model Type:</strong> ${info.model_metadata?.model_type || 'Unknown'}</div>
+                            <div class="mb-1"><strong>Version:</strong> ${info.model_metadata?.version || 'Unknown'}</div>
+                            <div class="mb-1"><strong>Test AUC:</strong> ${info.model_metadata?.test_auc?.toFixed(4) || 'N/A'}</div>
+                            <div class="mb-1"><strong>Saved:</strong> ${info.model_metadata?.saved_at ? new Date(info.model_metadata.saved_at).toLocaleString() : 'Unknown'}</div>
+                        </div>
+                        <div class="mt-3">
+                            <a href="/predict" class="btn btn-success btn-sm">
+                                <i class="fas fa-search me-1"></i>Make Predictions
+                            </a>
+                        </div>
+                    `;
+                } else {
+                    html = `
+                        <div class="text-center mb-3">
+                            <i class="fas fa-exclamation-triangle fa-2x text-warning mb-2"></i>
+                            <h6 class="text-warning">No Model Available</h6>
+                        </div>
+                        <p class="text-muted small">Train a model to start making fraud predictions.</p>
+                        <div class="alert alert-info small">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Run the training command in your terminal to get started.
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('model-status').innerHTML = html;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading model status:', error);
+        });
+}
+
+function loadAvailableModels() {
+    fetch('/api/model_info')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.model_info.available_models) {
+                const models = data.model_info.available_models.models;
+                let html = '';
+                
+                if (models.length > 0) {
+                    html = '<div class="small">';
+                    models.slice(0, 5).forEach(model => {
+                        const date = new Date(model.modified_time).toLocaleDateString();
+                        html += `
+                            <div class="mb-2 p-2 border rounded">
+                                <div class="fw-bold">${model.model_type}</div>
+                                <div class="text-muted">
+                                    ${date} • ${model.file_size_mb.toFixed(1)}MB
+                                    ${model.has_preprocessor ? '• With Preprocessor' : ''}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    html += '</div>';
+                    
+                    if (models.length > 5) {
+                        html += `<div class="small text-muted">... and ${models.length - 5} more models</div>`;
+                    }
+                } else {
+                    html = '<div class="text-muted small">No saved models found</div>';
+                }
+                
+                document.getElementById('available-models').innerHTML = html;
+            } else {
+                document.getElementById('available-models').innerHTML = 
+                    '<div class="text-muted small">No models available</div>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading available models:', error);
+        });
+}
+
+function checkKaggleCredentials() {
+    // This is a simplified check - in reality, you'd need to verify Kaggle API access
+    const kaggleStatus = document.getElementById('kaggle-status');
+    
+    // For now, just show a generic message
+    kaggleStatus.innerHTML = `
+        <i class="fas fa-info-circle text-info me-2"></i>
+        Kaggle API credentials (check ~/.kaggle/kaggle.json)
+    `;
+}
+
+function loadTrainingLog() {
+    // In a real implementation, this would read from the actual log file
+    const logViewer = document.getElementById('training-log');
+    
+    logViewer.innerHTML = `
+        <div class="text-info">[INFO] This is a simulated training log viewer</div>
+        <div class="text-muted">[INFO] In a real implementation, this would show:</div>
+        <div class="text-muted">- Real-time training progress</div>
+        <div class="text-muted">- Model performance metrics</div>
+        <div class="text-muted">- Error messages and warnings</div>
+        <div class="text-muted">- Training completion status</div>
+        <div class="text-warning">[WARNING] Run training commands in terminal for actual logs</div>
+    `;
+}
+
+function clearLogViewer() {
+    document.getElementById('training-log').innerHTML = 
+        '<div class="text-muted">Log cleared. Click "Refresh Log" to reload.</div>';
+}
+
+function checkSystemStatus() {
+    showAlert('System status check would verify:\n• Python environment\n• Package dependencies\n• Disk space\n• Memory availability\n• Kaggle API access', 'info');
+}
+
+function viewDatasetInfo() {
+    const modal = new bootstrap.Modal(document.getElementById('datasetModal'));
+    modal.show();
+}
+
+function testPrediction() {
+    fetch('/api/model_info')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.model_info.is_ready) {
+                window.location.href = '/predict';
+            } else {
+                showAlert('No trained model available for testing. Please train a model first.', 'warning');
+            }
+        })
+        .catch(error => {
+            showAlert('Error checking model status', 'danger');
+        });
+}
+</script>
+{% endblock %}

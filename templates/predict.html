@@ -1,0 +1,526 @@
+{% extends "base.html" %}
+
+{% block title %}Predict Fraud - Credit Card Fraud Detection{% endblock %}
+{% block page_title %}Fraud Prediction{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Single Transaction Prediction -->
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-search me-2"></i>
+                    Single Transaction Analysis
+                </h6>
+            </div>
+            <div class="card-body">
+                <form id="single-prediction-form">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="transaction-id" class="form-label">Transaction ID</label>
+                            <input type="text" class="form-control" id="transaction-id" 
+                                   placeholder="Optional transaction identifier">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="amount" class="form-label">Amount ($) *</label>
+                            <input type="number" class="form-control" id="amount" step="0.01" required
+                                   placeholder="Transaction amount">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="time" class="form-label">Time (seconds) *</label>
+                            <input type="number" class="form-control" id="time" required
+                                   placeholder="Seconds elapsed since first transaction">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="threshold" class="form-label">Custom Threshold</label>
+                            <input type="number" class="form-control" id="threshold" 
+                                   min="0" max="1" step="0.01" placeholder="0.5 (default)">
+                        </div>
+                    </div>
+                    
+                    <!-- PCA Features -->
+                    <div class="mb-3">
+                        <h6 class="text-muted">PCA Features (V1-V28)</h6>
+                        <p class="small text-muted">These are anonymized features from PCA transformation. Leave as 0 if unknown.</p>
+                    </div>
+                    
+                    <div class="row" id="pca-features">
+                        <!-- V1-V14 -->
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <label for="v1" class="form-label">V1</label>
+                                    <input type="number" class="form-control form-control-sm" id="v1" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v2" class="form-label">V2</label>
+                                    <input type="number" class="form-control form-control-sm" id="v2" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v3" class="form-label">V3</label>
+                                    <input type="number" class="form-control form-control-sm" id="v3" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v4" class="form-label">V4</label>
+                                    <input type="number" class="form-control form-control-sm" id="v4" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v5" class="form-label">V5</label>
+                                    <input type="number" class="form-control form-control-sm" id="v5" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v6" class="form-label">V6</label>
+                                    <input type="number" class="form-control form-control-sm" id="v6" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v7" class="form-label">V7</label>
+                                    <input type="number" class="form-control form-control-sm" id="v7" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v8" class="form-label">V8</label>
+                                    <input type="number" class="form-control form-control-sm" id="v8" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v9" class="form-label">V9</label>
+                                    <input type="number" class="form-control form-control-sm" id="v9" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v10" class="form-label">V10</label>
+                                    <input type="number" class="form-control form-control-sm" id="v10" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v11" class="form-label">V11</label>
+                                    <input type="number" class="form-control form-control-sm" id="v11" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v12" class="form-label">V12</label>
+                                    <input type="number" class="form-control form-control-sm" id="v12" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v13" class="form-label">V13</label>
+                                    <input type="number" class="form-control form-control-sm" id="v13" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v14" class="form-label">V14</label>
+                                    <input type="number" class="form-control form-control-sm" id="v14" step="any" value="0">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- V15-V28 -->
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <label for="v15" class="form-label">V15</label>
+                                    <input type="number" class="form-control form-control-sm" id="v15" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v16" class="form-label">V16</label>
+                                    <input type="number" class="form-control form-control-sm" id="v16" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v17" class="form-label">V17</label>
+                                    <input type="number" class="form-control form-control-sm" id="v17" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v18" class="form-label">V18</label>
+                                    <input type="number" class="form-control form-control-sm" id="v18" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v19" class="form-label">V19</label>
+                                    <input type="number" class="form-control form-control-sm" id="v19" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v20" class="form-label">V20</label>
+                                    <input type="number" class="form-control form-control-sm" id="v20" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v21" class="form-label">V21</label>
+                                    <input type="number" class="form-control form-control-sm" id="v21" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v22" class="form-label">V22</label>
+                                    <input type="number" class="form-control form-control-sm" id="v22" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v23" class="form-label">V23</label>
+                                    <input type="number" class="form-control form-control-sm" id="v23" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v24" class="form-label">V24</label>
+                                    <input type="number" class="form-control form-control-sm" id="v24" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v25" class="form-label">V25</label>
+                                    <input type="number" class="form-control form-control-sm" id="v25" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v26" class="form-label">V26</label>
+                                    <input type="number" class="form-control form-control-sm" id="v26" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v27" class="form-label">V27</label>
+                                    <input type="number" class="form-control form-control-sm" id="v27" step="any" value="0">
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <label for="v28" class="form-label">V28</label>
+                                    <input type="number" class="form-control form-control-sm" id="v28" step="any" value="0">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <button type="button" class="btn btn-secondary me-md-2" onclick="loadSampleData()">
+                            <i class="fas fa-flask me-2"></i>Load Sample Data
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary me-md-2" onclick="clearForm()">
+                            <i class="fas fa-eraser me-2"></i>Clear Form
+                        </button>
+                        <button type="submit" class="btn btn-predict">
+                            <i class="fas fa-search me-2"></i>Analyze Transaction
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Prediction Result -->
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-chart-pie me-2"></i>
+                    Prediction Result
+                </h6>
+            </div>
+            <div class="card-body">
+                <div id="prediction-result" class="text-center">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Enter transaction details and click "Analyze Transaction" to get fraud prediction.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Model Status -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Model Status
+                </h6>
+            </div>
+            <div class="card-body">
+                <div id="model-status">
+                    <div class="text-center">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p class="text-muted mt-2">Loading model status...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Batch Prediction -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-upload me-2"></i>
+                    Batch Prediction
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <form id="batch-prediction-form" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="batch-file" class="form-label">Upload CSV or JSON file</label>
+                                <input type="file" class="form-control" id="batch-file" accept=".csv,.json" required>
+                                <div class="form-text">
+                                    Upload a CSV or JSON file containing transaction data. 
+                                    File should include columns: Time, V1-V28, Amount.
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-predict">
+                                <i class="fas fa-upload me-2"></i>
+                                Process Batch
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-md-4">
+                        <div id="batch-result" class="d-none">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Batch Results</h6>
+                                    <div id="batch-summary"></div>
+                                    <button class="btn btn-sm btn-outline-primary mt-2" onclick="downloadBatchResults()">
+                                        <i class="fas fa-download me-1"></i>Download Results
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let batchResults = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadModelStatus();
+    
+    // Set up form handlers
+    document.getElementById('single-prediction-form').addEventListener('submit', handleSinglePrediction);
+    document.getElementById('batch-prediction-form').addEventListener('submit', handleBatchPrediction);
+});
+
+function loadModelStatus() {
+    fetch('/api/model_info')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const info = data.model_info;
+                let html = '';
+                
+                if (info.is_ready) {
+                    html = `
+                        <div class="text-center mb-3">
+                            <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                            <h6 class="text-success">Model Ready</h6>
+                        </div>
+                        <div class="small">
+                            <div class="mb-1"><strong>Default Threshold:</strong> ${info.default_threshold}</div>
+                            <div class="mb-1"><strong>Max Processing Time:</strong> ${info.max_prediction_time_ms} ms</div>
+                            <div class="mb-1"><strong>Batch Size:</strong> ${info.batch_size}</div>
+                        </div>
+                    `;
+                } else {
+                    html = `
+                        <div class="text-center mb-3">
+                            <i class="fas fa-exclamation-triangle fa-2x text-warning mb-2"></i>
+                            <h6 class="text-warning">Model Not Ready</h6>
+                        </div>
+                        <p class="text-muted small">No trained model available. Please train a model first.</p>
+                        <a href="/train" class="btn btn-primary btn-sm">Train Model</a>
+                    `;
+                }
+                
+                document.getElementById('model-status').innerHTML = html;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading model status:', error);
+        });
+}
+
+function handleSinglePrediction(event) {
+    event.preventDefault();
+    
+    // Collect form data
+    const transactionData = {
+        Time: parseFloat(document.getElementById('time').value),
+        Amount: parseFloat(document.getElementById('amount').value)
+    };
+    
+    // Add transaction ID if provided
+    const transactionId = document.getElementById('transaction-id').value;
+    if (transactionId) {
+        transactionData.transaction_id = transactionId;
+    }
+    
+    // Add all V features
+    for (let i = 1; i <= 28; i++) {
+        const value = document.getElementById(`v${i}`).value;
+        transactionData[`V${i}`] = parseFloat(value) || 0;
+    }
+    
+    // Show loading state
+    document.getElementById('prediction-result').innerHTML = `
+        <div class="text-center">
+            <i class="fas fa-spinner fa-spin fa-2x text-primary mb-3"></i>
+            <p class="text-muted">Analyzing transaction...</p>
+        </div>
+    `;
+    
+    fetch('/api/predict', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(transactionData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayPredictionResult(data.prediction);
+        } else {
+            showAlert('Prediction failed: ' + data.error, 'danger');
+            document.getElementById('prediction-result').innerHTML = `
+                <div class="text-center">
+                    <i class="fas fa-exclamation-triangle fa-2x text-danger mb-3"></i>
+                    <p class="text-danger">Prediction failed</p>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error making prediction:', error);
+        showAlert('Error making prediction', 'danger');
+    });
+}
+
+function displayPredictionResult(prediction) {
+    const isFraud = prediction.is_fraud;
+    const probability = prediction.fraud_probability;
+    const confidence = prediction.confidence_score;
+    
+    let html = `
+        <div class="text-center">
+            <div class="mb-3">
+                ${isFraud ? 
+                    '<i class="fas fa-exclamation-triangle fa-3x text-danger mb-2"></i>' :
+                    '<i class="fas fa-check-circle fa-3x text-success mb-2"></i>'
+                }
+            </div>
+            <h4 class="${isFraud ? 'text-danger' : 'text-success'}">
+                ${isFraud ? 'FRAUD DETECTED' : 'TRANSACTION SAFE'}
+            </h4>
+            <div class="mt-3">
+                <div class="mb-2">
+                    <strong>Fraud Probability:</strong>
+                    <div class="progress mt-1" style="height: 20px;">
+                        <div class="progress-bar ${isFraud ? 'bg-danger' : 'bg-success'}" 
+                             style="width: ${probability * 100}%">
+                            ${(probability * 100).toFixed(2)}%
+                        </div>
+                    </div>
+                </div>
+                <div class="small text-muted">
+                    <div><strong>Confidence:</strong> ${(confidence * 100).toFixed(1)}%</div>
+                    <div><strong>Processing Time:</strong> ${prediction.processing_time_ms.toFixed(1)} ms</div>
+                    <div><strong>Transaction ID:</strong> ${prediction.transaction_id}</div>
+                    <div><strong>Threshold Used:</strong> ${prediction.threshold_used}</div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('prediction-result').innerHTML = html;
+}
+
+function handleBatchPrediction(event) {
+    event.preventDefault();
+    
+    const fileInput = document.getElementById('batch-file');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        showAlert('Please select a file', 'warning');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    // Show loading state
+    showAlert('Processing batch file...', 'info');
+    
+    fetch('/api/batch_predict', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            batchResults = data.results;
+            displayBatchResults(data.summary);
+            showAlert('Batch processing completed successfully!', 'success');
+        } else {
+            showAlert('Batch processing failed: ' + data.error, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error processing batch:', error);
+        showAlert('Error processing batch file', 'danger');
+    });
+}
+
+function displayBatchResults(summary) {
+    const html = `
+        <div class="small">
+            <div class="mb-1"><strong>Total Transactions:</strong> ${formatNumber(summary.total_transactions)}</div>
+            <div class="mb-1"><strong>Fraud Detected:</strong> ${formatNumber(summary.fraud_predictions)}</div>
+            <div class="mb-1"><strong>Fraud Rate:</strong> ${formatPercentage(summary.fraud_rate)}</div>
+            <div class="mb-1"><strong>Avg Probability:</strong> ${(summary.average_fraud_probability * 100).toFixed(2)}%</div>
+        </div>
+    `;
+    
+    document.getElementById('batch-summary').innerHTML = html;
+    document.getElementById('batch-result').classList.remove('d-none');
+}
+
+function downloadBatchResults() {
+    if (!batchResults) {
+        showAlert('No batch results to download', 'warning');
+        return;
+    }
+    
+    // Convert results to CSV
+    const headers = ['transaction_id', 'fraud_probability', 'is_fraud', 'confidence_score', 'processing_time_ms', 'timestamp'];
+    const csvContent = [
+        headers.join(','),
+        ...batchResults.map(row => headers.map(header => row[header]).join(','))
+    ].join('\n');
+    
+    // Create download link
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'fraud_predictions_' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+}
+
+function loadSampleData() {
+    // Load sample transaction data
+    document.getElementById('transaction-id').value = 'sample_txn_001';
+    document.getElementById('amount').value = '149.62';
+    document.getElementById('time').value = '0';
+    document.getElementById('v1').value = '-1.359807';
+    document.getElementById('v2').value = '-0.072781';
+    document.getElementById('v3').value = '2.536347';
+    document.getElementById('v4').value = '1.378155';
+    document.getElementById('v5').value = '-0.338321';
+    // Set remaining V features to 0 for simplicity
+    for (let i = 6; i <= 28; i++) {
+        document.getElementById(`v${i}`).value = '0';
+    }
+    
+    showAlert('Sample data loaded', 'info');
+}
+
+function clearForm() {
+    document.getElementById('single-prediction-form').reset();
+    document.getElementById('prediction-result').innerHTML = `
+        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+        <p class="text-muted">Enter transaction details and click "Analyze Transaction" to get fraud prediction.</p>
+    `;
+}
+</script>
+{% endblock %}
